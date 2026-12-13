@@ -1,0 +1,21 @@
+{
+  "files": {
+    "vendor/bin/init.kernel.post_boot-canoe_default_6_2.sh": {
+      "before": "8c10130097fc6b374a3978d6d3c588ebe3fef37aa78fdf42f6d9b3ac4b675328",
+      "after": "6fb57857cfbb13695f8843ac0656855c8d9f3ad3daffc09af9bc45397ac06f68"
+    },
+    "vendor/etc/perf/perfboostselection.xml": {
+      "before": "3eb1b3baa0bd26ed80b6329873e587da19128f004c187f05d78191a8102d8d5f",
+      "after": "056a7ce2778a22d85cc51aa770e0c1f390e4c523da36dacf5ae64fd35a1e4f54"
+    },
+    "vendor/etc/perf/qapeboostsconfig.xml": {
+      "before": "ce5155437983a5520e9ce1179c6f0f8ab3d1159f472cb652cf1ca012f6a833bc",
+      "after": "254ca7f52bae066d9a9cdb9b32c2ed11e9bafc8fd467af1dbe38549ae6ef6244"
+    }
+  },
+  "inputs": {
+    "odm/bin/hw/vendor.xiaomi.sensor.citsensorservice.aidl": "e9288395834573492ec2dbe217196116d217c4594332b072f5b8bcb20998bb7c",
+    "vendor/bin/hw/android.hardware.powerstats-service.qti": "e2e3fc6ea0b038f7c6a386eddc11b3c34cbbbc9ab55d9145013bd81953396b6c",
+    "odm/lib64/libmiface.so": "5a9e799a921436faf79bb3dd2adc3b818cc510494370f11d4d5695d3e591fbfd"
+  }
+}

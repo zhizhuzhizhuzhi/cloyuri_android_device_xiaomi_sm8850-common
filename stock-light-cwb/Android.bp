@@ -1,0 +1,15 @@
+cc_library_shared {
+    name: "libpudding_cwb_refresh",
+    vendor: true,
+    compile_multilib: "64",
+    srcs: ["CwbRefresh.cpp"],
+    cflags: ["-Wall", "-Werror", "-fvisibility=default"],
+    shared_libs: [
+        "android.hardware.common-V2-ndk",
+        "libbase",
+        "libbinder_ndk",
+        "libdl",
+        "liblog",
+        "vendor.qti.hardware.display.config-V12-ndk",
+    ],
+}

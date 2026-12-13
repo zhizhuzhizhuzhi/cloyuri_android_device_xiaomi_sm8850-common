@@ -1,0 +1,11 @@
+type hal_aospa_powershare_default, domain;
+binder_use(hal_aospa_powershare_default);
+hal_server_domain(hal_aospa_powershare_default, hal_aospa_powershare)
+
+type hal_aospa_powershare_default_exec, exec_type, vendor_file_type, file_type;
+init_daemon_domain(hal_aospa_powershare_default)
+
+
+# PowerShare uses Xiaomi MCA charging sysfs, rather than the legacy QCOM node.
+allow hal_aospa_powershare_default vendor_sysfs_xm_power:dir search;
+allow hal_aospa_powershare_default vendor_sysfs_xm_power:file rw_file_perms;

@@ -1,0 +1,5 @@
+<resources>
+    <string name="touch_high_sampling_rate_title">提高触控采样率</string>
+    <string name="touch_high_sampling_rate_footer">让触摸屏以更高频率上报触控事件</string>
+    <string name="touch_update_failed">未能应用所选触控模式</string>
+</resources>

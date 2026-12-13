@@ -1,0 +1,26 @@
+allow vendor_hal_perf_default hal_audio_default:dir search;
+allow vendor_hal_perf_default hal_audio_default:file r_file_perms;
+allow vendor_hal_perf_default hal_camera_default:dir search;
+allow vendor_hal_perf_default hal_camera_default:file r_file_perms;
+allow vendor_hal_perf_default hal_fingerprint_default:dir search;
+allow vendor_hal_perf_default hal_fingerprint_default:file r_file_perms;
+allow vendor_hal_perf_default hal_power_default:dir search;
+allow vendor_hal_perf_default hal_power_default:file r_file_perms;
+allow vendor_hal_perf_default sysfs:file { read open write getattr };
+allow vendor_hal_perf_default sysfs_thermal:file rw_file_perms;
+allow vendor_hal_perf_default thermal_data_file:dir search;
+allow vendor_hal_perf_default thermal_data_file:file r_file_perms;
+allow vendor_hal_perf_default vendor_hal_poweroptservice_qti:dir search;
+allow vendor_hal_perf_default vendor_hal_poweroptservice_qti:file r_file_perms;
+allow vendor_hal_perf_default vendor_shsusrd:dir search;
+allow vendor_hal_perf_default vendor_shsusrd:file r_file_perms;
+# Video-codec task metadata is needed by the existing Perf task-profile path.
+allow vendor_hal_perf_default mediacodec:dir search;
+allow vendor_hal_perf_default mediacodec:file r_file_perms;
+
+# Factory Perf HAL enumerates mounted F2FS storage for resource-node discovery.
+allow vendor_hal_perf_default sysfs_fs_f2fs:dir { open read search };
+
+# Read the factory F2FS tunables and enumerate existing thermal profiles.
+allow vendor_hal_perf_default sysfs_fs_f2fs:file r_file_perms;
+allow vendor_hal_perf_default thermal_data_file:dir { open read };

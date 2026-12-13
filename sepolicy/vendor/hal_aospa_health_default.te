@@ -1,0 +1,12 @@
+type hal_aospa_health_default, domain;
+hal_server_domain(hal_aospa_health_default, hal_aospa_health)
+
+type hal_aospa_health_default_exec, exec_type, vendor_file_type, file_type;
+init_daemon_domain(hal_aospa_health_default)
+
+binder_call(hal_aospa_health_default, servicemanager);
+
+
+allow hal_aospa_health_default vendor_sysfs_xm_power:dir search;
+allow hal_aospa_health_default vendor_sysfs_qcom_battery:dir search;
+allow hal_aospa_health_default vendor_sysfs_qcom_battery:file rw_file_perms;

@@ -1,0 +1,7 @@
+Cloyuri OS for Android 17
+
+Source path: device/xiaomi/sm8850-common
+
+Retain original notices and licenses for all upstream code. Cloyuri
+contributions are provided under Apache-2.0 unless otherwise stated.
+Proprietary firmware, signing keys and device dumps are not included.
