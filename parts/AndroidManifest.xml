@@ -31,18 +31,13 @@
 
         <service
             android:name=".touch.TouchReportRateService"
-            android:permission="TouchReportRateService">
-        </service>
+            android:exported="false" />
 
         <provider
             android:name=".touch.TouchSettingsProvider"
             android:authorities="org.cloyuri.device.touch.settings"
             android:exported="true"
-            android:permission="android.permission.WRITE_SECURE_SETTINGS">
-            <intent-filter>
-                <action android:name="com.android.settings.action.IA_SETTINGS" />
-            </intent-filter>
-        </provider>
+            android:permission="android.permission.WRITE_SECURE_SETTINGS" />
 
     </application>
 </manifest>

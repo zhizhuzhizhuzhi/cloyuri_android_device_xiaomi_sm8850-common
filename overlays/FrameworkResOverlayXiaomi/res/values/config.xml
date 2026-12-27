@@ -74,28 +74,6 @@
          regularly selected color mode will be used if this value is negative. -->
     <integer name="config_accessibilityColorMode">2</integer>
 
-    <!-- An array of device capabilities defined by GSMA SGP.22 v2.0.
-         The first item is the capability name that the device supports. The second item is the
-         major version. The minor and revision versions are default to 0s.
-         The device capabilities and their definition in the spec are:
-             gsm : gsmSupportedRelease
-             utran : utranSupportedRelease
-             cdma1x : cdma2000onexSupportedRelease
-             hrpd : cdma2000hrpdSupportedRelease
-             ehrpd : cdma2000ehrpdSupportedRelease
-             eutran : eutranSupportedRelease
-             nfc : contactlessSupportedRelease
-             crl : rspCrlSupportedVersion
-             nrepc : nrEpcSupportedRelease
-             nr5gc : nr5gcSupportedRelease
-             eutran5gc : eutran5gcSupportedRelease
-    -->
-    <string-array name="config_telephonyEuiccDeviceCapabilities">
-        <item>gsm,8</item>
-        <item>utran,9</item>
-        <item>eutran,15</item>
-    </string-array>
-
     <!-- Configure mobile tcp buffer sizes in the form:
         rat-name:rmem_min,rmem_def,rmem_max,wmem_min,wmem_def,wmem_max
         If no value is found for the rat-name in use, the system default will be applied.
@@ -182,9 +160,6 @@
     <!-- Flag specifying whether WFC over IMS is available on device -->
     <bool name="config_device_wfc_ims_available">true</bool>
 
-    <!-- Whether UI for multi user should be shown -->
-    <bool name="config_enableMultiUserUI">true</bool>
-
     <!-- Boolean indicating whether the HWC setColorTransform function can be performed efficiently
          in hardware. -->
     <bool name="config_setColorTransformAccelerated">true</bool>
@@ -221,12 +196,6 @@
     <!-- Whether to select voice/data/sms preference without user confirmation -->
     <bool name="config_voice_data_sms_auto_fallback">true</bool>
 
-    <!-- Whether this device is supporting the software microphone toggle -->
-    <bool name="config_supportsMicToggle">true</bool>
-
-    <!-- If this is true, the screen will come on when you unplug usb/power/whatever. -->
-    <bool name="config_unplugTurnsOnScreen">true</bool>
-
     <!-- Boolean indicating if restoring network selection should be skipped -->
     <!-- The restoring is handled by modem if it is true-->
     <bool name="skip_restoring_network_selection">true</bool>
@@ -246,9 +215,6 @@
          rates are available from hardware composer. Only has an effect if the value is
          non-zero. -->
     <integer name="config_defaultPeakRefreshRate">120</integer>
-
-    <!--  Maximum number of supported users -->
-    <integer name="config_multiuserMaximumUsers">4</integer>
 
     <!-- Screen brightness used to dim the screen while dozing in a very low power state.
          May be less than the minimum allowed brightness setting
@@ -366,9 +332,6 @@
     headset output is compliant to EN 60950 requirements for portable music players. -->
     <integer name="config_safe_media_volume_usb_mB">-2500</integer>
 
-    <!-- Flag indicating which package name can access the persistent data partition -->
-    <string name="config_persistentDataPackageName" translatable="false">com.google.android.gms</string>
-
     <!-- The default "usage setting" indicating that the device is either a voice-centric
          device (1) or a data-centric device (2). A voice-centric device will require that any cellular
          service that it uses provides access to voice capability, and a data-centric device will
@@ -376,9 +339,6 @@
          sent to the cellular modem and control the behavior in accordance with 3gpp TS 24.301 sec 4.3
          (and equivalent functionality in other generations of cellular).-->
     <integer name="config_default_cellular_usage_setting">-1</integer>
-
-    <!-- Set to true to add links to Cell Broadcast app from Settings and MMS app. -->
-    <bool name="config_cellBroadcastAppLinks">true</bool>
 
     <!-- The default intensity level for haptic feedback. See
          Settings.System.HAPTIC_FEEDBACK_INTENSITY more details on the constant values and
@@ -402,11 +362,8 @@
          and one pSIM) -->
     <integer name="config_num_physical_slots">2</integer>
 
-    <!-- Default list of files pinned by the Pinner Service -->
-    <string-array translatable="false" name="config_defaultPinnerServiceFiles">
-        <item>"/system/framework/framework.jar"</item>
-        <item>"/system/framework/services.jar"</item>
-        <item>"/system/bin/surfaceflinger"</item>
+    <!-- Pin the device camera extension in addition to the system defaults. -->
+    <string-array translatable="false" name="config_cloyuriDevicePinnerFiles">
         <item>/vendor/framework/androidx.camera.extensions.impl.jar</item>
     </string-array>
 

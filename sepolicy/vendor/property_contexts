@@ -261,9 +261,3 @@ ro.vendor.touch.touchscheduler.enable  u:object_r:vendor_touchfeature_prop:s0
 ro.vendor.touchfeature.type            u:object_r:vendor_touchfeature_prop:s0
 vendor.panel.                          u:object_r:vendor_panel_info_prop:s0
 vendor.touchfeature.                   u:object_r:vendor_touchfeature_prop:s0
-
-# Original ST NFC diagnostics use NFC-owned vendor properties.
-persist.vendor.minfc.dfx.enable u:object_r:vendor_nfc_prop:s0 exact string
-vendor.minfc.dfx.test u:object_r:vendor_nfc_prop:s0 exact string
-
-ro.vendor.aware_available u:object_r:vendor_pudding_wifi_aware_capability_prop:s0 exact bool

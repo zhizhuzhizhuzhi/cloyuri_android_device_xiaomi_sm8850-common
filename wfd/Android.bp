@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// Keep the extracted APK intact. Repair its manifest before platform signing.
+python_binary_host {
+    name: "sm8850_fix_wfd_manifest",
+    main: "fix_manifest.py",
+    srcs: ["fix_manifest.py"],
+}
+
+genrule {
+    name: "sm8850_wfd_service_apk",
+    tools: ["sm8850_fix_wfd_manifest"],
+    srcs: ["//vendor/xiaomi/sm8850-common:sm8850_wfd_service_prebuilt"],
+    out: ["WfdService.apk"],
+    cmd: "$(location sm8850_fix_wfd_manifest) $(in) $(out)",
+}
+
+android_app_import {
+    name: "WfdService",
+    owner: "xiaomi",
+    apk: ":sm8850_wfd_service_apk",
+    certificate: "platform",
+    dex_preopt: {
+        enabled: false,
+    },
+    privileged: true,
+    system_ext_specific: true,
+}

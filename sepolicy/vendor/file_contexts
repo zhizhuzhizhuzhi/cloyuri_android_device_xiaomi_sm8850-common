@@ -188,17 +188,5 @@
 # AOSPA QTI AIDL power HAL: init requires its executable domain.
 /(vendor|system/vendor)/bin/hw/android\.hardware\.power-service-qti u:object_r:hal_power_default_exec:s0
 
-# Pudding original HAL implementations use unique build output names.
-/vendor/bin/hw/pudding\.strongbox-service\.thales u:object_r:vendor_hal_keymint_strongbox_exec:s0
-/vendor/bin/hw/pudding\.weaver-service\.thales u:object_r:vendor_hal_weaver_default_exec:s0
-/vendor/bin/hw/pudding\.vibrator-service\.stock318 u:object_r:hal_vibrator_default_exec:s0
-
-/vendor/bin/pudding-misys-service    u:object_r:vendor_hal_pudding_misys_default_exec:s0
-
-/vendor/bin/pudding-misys-core-service    u:object_r:vendor_hal_pudding_misys_core_exec:s0
-
-# Factory trusted VM userspace image.
-/(odm|vendor/odm)/firmware_qtvm(/.*)?    u:object_r:vendor_vm_file:s0
-
 /(vendor|system/vendor)/bin/hw/vendor\.aospa\.powershare-service                 u:object_r:hal_aospa_powershare_default_exec:s0
 /(vendor|system/vendor)/bin/hw/vendor\.aospa\.health-service\.default     u:object_r:hal_aospa_health_default_exec:s0

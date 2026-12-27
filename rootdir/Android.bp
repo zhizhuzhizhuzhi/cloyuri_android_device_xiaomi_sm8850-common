@@ -51,10 +51,19 @@ prebuilt_etc {
     vendor: true,
 }
 
+filegroup {
+    name: "sm8850_ueventd_base",
+    srcs: ["etc/ueventd.qcom.rc"],
+    visibility: ["//device/xiaomi:__subpackages__"],
+}
+
 prebuilt_etc {
     name: "ueventd.qcom.rc",
     filename: "ueventd.rc",
-    src: "etc/ueventd.qcom.rc",
+    src: select(soong_config_variable("xiaomi_ueventd", "board_config"), {
+        any @ config: config,
+        default: "etc/ueventd.qcom.rc",
+    }),
     vendor: true,
 }
 
@@ -62,4 +71,20 @@ mkdir {
     name: "product_vm-system_mountpoint",
     dir: "vm-system",
     product_specific: true,
+}
+
+// Keep the original touch HAL, panel helper and node permissions together.
+// The optional factory log collector has no script on this product.
+genrule {
+    name: "sm8850_touch_init",
+    srcs: ["//vendor/xiaomi/sm8850-common:sm8850_touch_init_source"],
+    out: ["vendor.xiaomi.hw.touchfeature-service.rc"],
+    cmd: "sed '/^service touch-kmsg-init-sh /,/^$$/d' $(in) > $(out)",
+}
+
+prebuilt_etc {
+    name: "vendor.xiaomi.hw.touchfeature-service.rc",
+    src: ":sm8850_touch_init",
+    sub_dir: "init",
+    device_specific: true,
 }

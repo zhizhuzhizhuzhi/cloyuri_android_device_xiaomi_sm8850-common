@@ -23,15 +23,34 @@ $(call inherit-product, hardware/qcom-caf/common/common.mk)
 $(call inherit-product, packages/modules/Virtualization/apex/product_packages.mk)
 
 # Call the proprietary setup.
-$(call inherit-product, vendor/xiaomi/sm8850-common/sm8850-common-vendor.mk)
+$(call inherit-product, device/xiaomi/sm8850-common/vendor-packages.mk)
+
+# The prebuilt QTVM client links this specific Rust runtime. Keep its 64-bit
+# dependency closure on ODM, the first search path of the vendor namespace.
+SM8850_QTVM_RUST_LIBS := \
+    libaho_corasick.dylib.so \
+    libandroid_logger.dylib.so \
+    libanyhow.dylib.so \
+    libbinder_rs.dylib.so \
+    libbitflags.dylib.so \
+    libenv_filter.dylib.so \
+    liblibc.dylib.so \
+    liblog_rust.dylib.so \
+    liblogger.dylib.so \
+    libmemchr.dylib.so \
+    libnix.dylib.so \
+    libregex_syntax.dylib.so \
+    libregex.dylib.so \
+    librustutils.dylib.so \
+    libstd.dylib.so \
+    libvendor_qti_AvfQcvmManager_V1.dylib.so \
+    libzerocopy.dylib.so
+PRODUCT_COPY_FILES += $(foreach lib,$(SM8850_QTVM_RUST_LIBS), \
+    vendor/xiaomi/sm8850-common/proprietary/vendor/lib64/$(lib):$(TARGET_COPY_OUT_ODM)/lib64/$(lib))
 
 # SHIPPING API
 BOARD_SHIPPING_API_LEVEL := 202504
 PRODUCT_SHIPPING_API_LEVEL := 36
-
-# AAPT
-PRODUCT_AAPT_CONFIG := normal
-PRODUCT_AAPT_PREF_CONFIG := xxhdpi
 
 # A/B
 AB_OTA_POSTINSTALL_CONFIG += \
@@ -84,7 +103,7 @@ PRODUCT_PACKAGES += \
     libreverbaidl \
     libvisualizeraidl \
     qti-audio-types-aidl-V1-ndk.vendor \
-    qtiaudiohalvendorextn
+    libaudiohalvendorextn
 
 PRODUCT_PACKAGES += \
     libagm_compress_plugin \
@@ -221,6 +240,7 @@ PRODUCT_COPY_FILES += \
 endif
 
 # Keymint
+ifneq ($(TARGET_PROVIDES_STRONGBOX_WEAVER),true)
 PRODUCT_SOONG_NAMESPACES += \
     hardware/nxp/keymint/generic \
     hardware/nxp/weaver/generic
@@ -228,6 +248,7 @@ PRODUCT_SOONG_NAMESPACES += \
 PRODUCT_PACKAGES += \
     android.hardware.security.keymint3-service.strongbox.nxp \
     android.hardware.weaver-service.nxp
+endif
 
 PRODUCT_PACKAGES += \
     android.hardware.hardware_keystore_V4.xml
@@ -281,7 +302,6 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     CarrierConfigOverlayXiaomi \
     FrameworkResOverlayXiaomi \
-    NcmTetheringOverlay \
     SettingsOverlayXiaomi \
     SecureElementOverlayXiaomi \
     SystemUIOverlayXiaomi \
@@ -331,11 +351,6 @@ PRODUCT_PACKAGES += \
     init.target.rc \
     init.xiaomi.rc \
     ueventd.qcom.rc
-
-# Myron's current kernel has no legacy QoS or low-latency memory sysfs interfaces.
-ifeq ($(filter %_myron myron,$(TARGET_PRODUCT)),)
-PRODUCT_PACKAGES += init.xiaomi.legacy-qos.rc
-endif
 
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/rootdir/etc/fstab.qcom:$(TARGET_COPY_OUT_VENDOR_RAMDISK)/first_stage_ramdisk/fstab.qcom
@@ -434,22 +449,22 @@ PRODUCT_COPY_FILES += \
 
 ifneq ($(TARGET_USE_CIRRUS_VIBRATOR),true)
 # Vibrator
+ifneq ($(TARGET_PROVIDES_VIBRATOR_SERVICE),true)
 $(call soong_config_set,qti_vibrator,effect_lib,libqtivibratoreffect.sm8850)
 $(call soong_config_set_bool,qti_vibrator,use_effect_stream,true)
 
 PRODUCT_PACKAGES += \
     vendor.qti.hardware.vibrator.service
+endif
 
 PRODUCT_COPY_FILES += \
     vendor/qcom/opensource/vibrator/excluded-input-devices.xml:$(TARGET_COPY_OUT_VENDOR)/etc/excluded-input-devices.xml
 endif
 
-# WiFi
+# The service links the Qualcomm static HAL and control libraries.
 PRODUCT_PACKAGES += \
     android.hardware.wifi-service \
     hostapd \
-    libwifi-hal-ctrl \
-    libwifi-hal-qcom \
     wpa_supplicant \
     wpa_supplicant.conf
 

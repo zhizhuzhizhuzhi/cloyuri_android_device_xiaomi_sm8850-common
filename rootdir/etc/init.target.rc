@@ -419,9 +419,6 @@ on post-fs-data
     mkdir /mnt/vendor/persist/wlan 0770 system wifi
     chmod 0660 /dev/ir_spi
     chown system system /dev/ir_spi
-    # add wlan log output path
-    mkdir /data/vendor/wlan_logs 0777 root shell
-
     #QCC mode configuration
     setprop vendor.qti.qcc.oper.mode 4
 
@@ -566,9 +563,6 @@ on boot
     chmod 0664 /dev/cpuctl/bmark/cpu.shares
     write /dev/cpuctl/bmark/cpu.shares 4096
 
-on init && property:ro.boot.hardware.sku=shuntian
-   setprop dalvik.vm.heapgrowthlimit 384m
-
 on property:vendor.display.lcd_density=560
    setprop dalvik.vm.heapgrowthlimit 256m
 
@@ -624,44 +618,6 @@ on property:sys.shutdown.requested=*
     write /sys/kernel/qcom_rproc/shutdown_in_progress 1
     stop vendor.per_proxy
 
-# on property:vold.decrypt=trigger_restart_framework
-#    start vendor.cnss_diag
-
-# enable root version wlan log
-on property:ro.debuggable=1 && property:persist.vendor.performance.disable.wlan_logs=
-    setprop persist.vendor.cnss_diag.enable true
-    setprop persist.vendor.tcpdump.enable true
-
-# adapt tcpdump and cnss_diag
-service vendor.cnss_diag /system/vendor/bin/cnss_diag -q -f -t HELIUM
-   class main
-   user system
-   group system wifi inet sdcard_rw media_rw diag
-   socket cnss_diag_socket stream 0666 root system
-   disabled
-   oneshot
-
-on property:persist.vendor.cnss_diag.enable=true
-    start vendor.cnss_diag
-
-on property:persist.vendor.cnss_diag.enable=false
-    stop vendor.cnss_diag
-
-service vendor.tcpdump /vendor/bin/tcpdump -i any -W 3 -C 5 -s 134 -w /data/vendor/wlan_logs/tcpdump.pcap -Z system
-    class main
-    user root
-    group root wifi
-    disabled
-    oneshot
-
-on property:persist.vendor.tcpdump.enable=true
-    exec - root -- /system_ext/bin/conn_info -i
-    start vendor.tcpdump
-
-on property:persist.vendor.tcpdump.enable=false
-    stop vendor.tcpdump
-    exec - root -- /system_ext/bin/conn_info -r
-
 service vendor.nv_mac /vendor/bin/nv_mac
     class late_start
     user system
@@ -671,62 +627,6 @@ service vendor.nv_mac /vendor/bin/nv_mac
 on early-boot && property:persist.vendor.pcie.boot_option=*
     write /sys/bus/platform/devices/1c00000.qcom,pcie/debug/boot_option ${persist.vendor.pcie.boot_option}
     write /sys/bus/platform/devices/1c08000.qcom,pcie/debug/boot_option ${persist.vendor.pcie.boot_option}
-
-service fatal_err_check /vendor/bin/check_fatal_err.sh
-    class late_start
-    user root
-    group root
-    oneshot
-
-on property:vendor.bluetooth.startwdsdaemon=true
-    start vendor.bt_wdsdaemon
-on property:vendor.bluetooth.startwdsdaemon=false
-    stop vendor.bt_wdsdaemon
-service vendor.bt_wdsdaemon /system/vendor/bin/wdsdaemon -su
-    class late_start
-    user root
-    group bluetooth diag system wakelock
-    disabled
-    oneshot
-
-# adapt wifi cit tool start
-service vendor.sniffer /vendor/bin/tcpdump -i wlan0 -w /data/vendor/wlan_logs/sniffer.pcap -Z system
-    class main
-    user root
-    group root wifi
-    disabled
-    oneshot
-
-service vendor.sniffer.circular /vendor/bin/tcpdump -i wlan0 -W 3 -C 300 -w /data/vendor/wlan_logs/sniffer.pcap -Z system
-    class main
-    user root
-    group root wifi
-    disabled
-    oneshot
-
-# on property:sys.user.0.ce_available=true
-#     start vendor.tcpdump
-
-on property:vendor.hardware.wlan.runtcpdump=stop
-     stop vendor.tcpdump
-     exec - root -- /system_ext/bin/conn_info -r
-
-on property:vendor.hardware.wlan.runtcpdump=start
-     exec - root -- /system_ext/bin/conn_info -i
-     start vendor.tcpdump
-
-on property:vendor.hardware.wlan.runsniffer=stop
-     stop vendor.sniffer
-
-on property:vendor.hardware.wlan.runsniffer=start
-     start vendor.sniffer
-
-on property:vendor.hardware.wlan.runsniffer.circular=stop
-    stop vendor.sniffer.circular
-
-on property:vendor.hardware.wlan.runsniffer.circular=start
-    start vendor.sniffer.circular
-# adapt wifi cit tool end
 
 # Enable WLAN SSR recovery
 on property:persist.vendor.ssr.restart_level=ALL_ENABLE
@@ -740,38 +640,6 @@ on property:persist.vendor.ssr.restart_level=ALL_DISABLE
 on property:persist.vendor.ssr.wifi.reset=true
     write /sys/class/net/wlan0/unit_test_target "19 1 4"
     setprop persist.vendor.ssr.wifi.reset false
-# remove ffu.ko
-service ufs_ffu_service /vendor/bin/sh /vendor/bin/ufs_ffu.sh
-    class core
-    user root
-    oneshot
-
-service mi-serial-sh /odm/bin/init.mi.serial.sh
-    class late_start
-    user root
-    group root system radio
-    disabled
-    oneshot
-
-on post-fs && property:ro.product.device=shuntian
-    start mi-serial-sh
-on property:ro.product.device=shuntian && property:ro.vendor.ril.oem.sno=*
-    setprop ro.ril.oem.sno ${ro.vendor.ril.oem.sno}
-on property:ro.product.device=shuntian && property:ro.vendor.ril.oem.psno=*
-    setprop ro.ril.oem.psno ${ro.vendor.ril.oem.psno}
-
-service mi-factory_id-sh /vendor/odm/bin/init.mi.factory_id.sh
-    class late_start
-    user root
-    group root system radio
-    disabled
-    oneshot
-
-on post-fs && property:ro.product.device=shuntian
-    start mi-factory_id-sh
-
-on property:sys.boot_completed=1
-    start ufs_ffu_service
 
 # enable/disable pcie linkdown optimization
 on property:persist.vendor.pcie.linkdown.optimization=1

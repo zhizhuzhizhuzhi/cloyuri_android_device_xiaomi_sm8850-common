@@ -20,13 +20,8 @@ object TouchFeatureWrapper {
         return service
     }
 
-    fun getReportRate(): Boolean {
-        val service = getTouchFeature()
-        val active = service.getModeCurValue(0, 202)
-        check(active in 0..1) {
-            "Touch report-rate state is unavailable: $active"
-        }
-        return active == 1
+    fun requireAvailable() {
+        getTouchFeature()
     }
 
     fun setModeValue(type: Int, mode: Int, value: Int) {

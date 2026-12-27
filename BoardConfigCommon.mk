@@ -6,7 +6,12 @@
 
 COMMON_PATH := device/xiaomi/sm8850-common
 
-BUILD_BROKEN_DUP_RULES := true
+# Use the metadata that ships with the vendor composer and mapper.
+# The selected audio providers supply the matching VINTF fragments.
+$(call soong_config_set_bool,qtidisplay,prebuilt_composer,true)
+$(call soong_config_set_bool,qtidisplay,prebuilt_mapper_manifest,true)
+TARGET_PROVIDES_QSPA_CONFIG := true
+
 BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true
 
 # A/B
@@ -115,7 +120,6 @@ endif
 -include vendor/lineage/config/BoardConfigReservedSize.mk
 
 BOARD_BOOTIMAGE_PARTITION_SIZE := 100663296
-BOARD_DTBOIMG_PARTITION_SIZE := 23068672
 BOARD_INIT_BOOT_IMAGE_PARTITION_SIZE := 8388608
 BOARD_RECOVERYIMAGE_PARTITION_SIZE := 104857600
 BOARD_VENDOR_BOOTIMAGE_PARTITION_SIZE := 100663296
@@ -162,7 +166,6 @@ VENDOR_SECURITY_PATCH := $(BOOT_SECURITY_PATCH)
 
 # Verified Boot
 BOARD_AVB_ENABLE := true
-BOARD_AVB_MAKE_VBMETA_IMAGE_ARGS += --flags 3
 BOARD_MOVE_GSI_AVB_KEYS_TO_VENDOR_BOOT := true
 
 BOARD_AVB_BOOT_KEY_PATH := external/avb/test/data/testkey_rsa4096.pem

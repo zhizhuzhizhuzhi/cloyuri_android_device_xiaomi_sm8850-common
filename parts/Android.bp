@@ -11,7 +11,7 @@ android_app {
     privileged: true,
     system_ext_specific: true,
     static_libs: [
-        "SettingsLibTile",
+        "CloyuriTouchPolling",
         "vendor.xiaomi.hw.touchfeature-V1-java",
     ],
 }

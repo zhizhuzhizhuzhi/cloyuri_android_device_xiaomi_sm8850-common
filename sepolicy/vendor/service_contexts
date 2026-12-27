@@ -57,8 +57,6 @@ vendor.xiaomi.hardware.radio.IXmRadio/slot2          u:object_r:vendor_hal_telep
 vendor.xiaomi.hardware.radio.cdc.IXmRadioCdc/slot1           u:object_r:vendor_hal_telephony_service2:s0
 vendor.xiaomi.hardware.radio.cdc.IXmRadioCdc/slot2           u:object_r:vendor_hal_telephony_service2:s0
 
-vendor.xiaomi.hardware.misys.core.IMiSysCore/default    u:object_r:vendor_hal_pudding_misys_core_service:s0
-
 vendor.aospa.powershare.IPowerShare/default        u:object_r:hal_aospa_powershare_service:s0
 vendor.aospa.health.IChargingControl/default        u:object_r:hal_aospa_health_service:s0
 vendor.aospa.health.IFastCharge/default             u:object_r:hal_aospa_health_service:s0

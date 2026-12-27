@@ -2,6 +2,10 @@ cc_library_static {
     name: "libpowermode-ext-xiaomi",
     defaults: ["android.hardware.power-ndk_shared"],
     vendor: true,
+    cflags: select(soong_config_variable("xiaomi_power", "framework_launch_hint"), {
+        true: ["-DFRAMEWORK_HANDLES_LAUNCH_HINT"],
+        default: [],
+    }),
     srcs: [
         "power-mode.cpp",
     ],

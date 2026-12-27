@@ -18,23 +18,13 @@ from extract_utils.main import (
     ExtractUtils,
     ExtractUtilsModule,
 )
-import importlib.util
 from pathlib import Path
-
-_pudding_spec = importlib.util.spec_from_file_location(
-    "pudding_blob_fixups", Path(__file__).with_name("pudding_blob_fixups.py"))
-_pudding_fixups = importlib.util.module_from_spec(_pudding_spec)
-_pudding_spec.loader.exec_module(_pudding_fixups)
-fixup_storage = _pudding_fixups.fixup_storage
 
 namespace_imports = [
     'device/xiaomi/sm8850-common',
     'hardware/qcom-caf/sm8850',
     'hardware/qcom-caf/wlan',
     'hardware/xiaomi',
-    'vendor/qcom/opensource/commonsys/display',
-    'vendor/qcom/opensource/commonsys-intf/display',
-    'vendor/qcom/opensource/dataservices',
 ]
 
 def lib_fixup_vendor_suffix(lib: str, partition: str, *args, **kwargs):
@@ -58,15 +48,10 @@ lib_fixups: lib_fixups_user_type = {
 }
 
 blob_fixups: blob_fixups_user_type = {
-    'vendor/etc/perf/targetresourceconfigs.xml': blob_fixup().call(fixup_storage),
-
     "odm/etc/init/vendor.qti.camera.provider-service_64.rc": blob_fixup().regex_replace(r"/odm/bin/hw/vendor\.qti\.camera\.provider-service_64", "/vendor/bin/hw/vendor.qti.camera.provider-service_64"),
-    'vendor/bin/vppservice': blob_fixup()
-        .add_needed('libpudding_vpp_legacy_route.so'),
     'system_ext/etc/init/qspa_system.rc': blob_fixup()
         .regex_replace(r'\$\{ro\.boot\.vendor\.qspa:-default\}', 'default'),
     (
-        'odm/bin/hw/vendor.xiaomi.sensor.citsensorservice.aidl',
         'odm/lib64/hw/displayfeature.default.so',
         'odm/lib64/libmiXmlParser.so',
         'vendor/bin/hw/audiohalservice.qti',
@@ -100,7 +85,6 @@ blob_fixups: blob_fixups_user_type = {
      ): blob_fixup()
         .replace_needed('android.hardware.sensors-V2-ndk.so','android.hardware.sensors-V3-ndk.so'),
      (
-       'odm/bin/hw/vendor.xiaomi.sensor.citsensorservice.aidl',
        'vendor/lib64/libdolbyui.so',
      ): blob_fixup()
         .replace_needed('android.hardware.graphics.common-V6-ndk.so','android.hardware.graphics.common-V7-ndk.so'),
@@ -123,16 +107,56 @@ blob_fixups: blob_fixups_user_type = {
     'system_ext/lib64/libwfdservice.so': blob_fixup()
         .add_needed('libaudiobase.so')
         .replace_needed('android.media.audio.common.types-V4-cpp.so', 'android.media.audio.common.types-V5-cpp.so'),
-    # Consume the reviewed HALs as complete inputs. Reject other revisions.
-    'odm/lib64/libmiface.so': blob_fixup().call(
-        _pudding_fixups.fixup, 'odm/lib64/libmiface.so'),
-    'odm/bin/hw/vendor.xiaomi.sensor.citsensorservice.aidl': blob_fixup().call(
-        _pudding_fixups.fixup, 'odm/bin/hw/vendor.xiaomi.sensor.citsensorservice.aidl'),
-    'vendor/bin/hw/android.hardware.powerstats-service.qti': blob_fixup().call(
-        _pudding_fixups.fixup, 'vendor/bin/hw/android.hardware.powerstats-service.qti'),
-    'vendor/bin/init.kernel.post_boot-canoe_default_6_2.sh': blob_fixup().call(
-        _pudding_fixups.fixup, 'vendor/bin/init.kernel.post_boot-canoe_default_6_2.sh'),
 }  # fmt: skip
+
+
+def write_audio_inputs(ctx):
+    # The device namespace chooses the matching implementation. Keep extraction
+    # independent of the choice and keep all module names available to Make.
+    listing = Path(__file__).with_name('proprietary-files.txt').read_text()
+    audio = listing.split('# OS4 audio inputs\n', 1)[1].split('\n\n', 1)[0]
+    paths = [line.removesuffix(';EXTRACT_ONLY') for line in audio.splitlines()]
+    modules = set()
+    for path in paths:
+        module_name = Path(path).name.removesuffix('.so')
+        if path.startswith(('vendor/bin/', 'vendor/lib64/')):
+            modules.add(module_name)
+        ctx.bp_out.write(f"""
+filegroup {{
+    name: "sm8850_audio_{module_name}",
+    srcs: ["proprietary/{path}"],
+    visibility: ["//device/xiaomi:__subpackages__"],
+}}
+""")
+    ctx.product_mk_out.write('\nPRODUCT_PACKAGES += \\\n    ' + ' \\\n    '.join(sorted(modules)) + '\n')
+
+
+def write_device_inputs(ctx, packages_ctx):
+    write_audio_inputs(ctx)
+    # These clients also require the PAL logging library at runtime.
+    # Their prebuilt declarations live beside the generated file.
+    for name in ('libdev_tiantongrx', 'libdev_tiantongtx'):
+        ctx.bp_out.write(f"""
+filegroup {{
+    name: "sm8850_{name}",
+    srcs: ["proprietary/vendor/lib64/{name}.so"],
+    visibility: ["//vendor/xiaomi/sm8850-common/audio-clients:__pkg__"],
+}}
+""")
+        ctx.product_mk_out.write(f'\nPRODUCT_PACKAGES += {name}\n')
+    # The ROM defines the configurable boot JAR. Avoid a duplicate module.
+    ctx.product_mk_out.write('\nPRODUCT_PACKAGES += WfdCommon\nPRODUCT_BOOT_JARS += WfdCommon\n')
+    # Keep the reviewed input pinned. The device tree fixes the manifest before
+    # signing, including after a clean extraction or --regenerate_makefiles.
+    ctx.bp_out.write('''
+filegroup {
+    name: "sm8850_wfd_service_prebuilt",
+    srcs: ["proprietary/system_ext/priv-app/WfdService/WfdService.apk"],
+    visibility: ["//device/xiaomi/sm8850-common/wfd:__pkg__"],
+}
+''')
+    ctx.product_mk_out.write('\nPRODUCT_PACKAGES += WfdService\n')
+
 
 module = ExtractUtilsModule(
     'sm8850-common',
@@ -140,6 +164,11 @@ module = ExtractUtilsModule(
     blob_fixups=blob_fixups,
     lib_fixups=lib_fixups,
     namespace_imports=namespace_imports,
+    skip_main_proprietary_file=True,
+)
+module.add_proprietary_file(
+    'proprietary-files.txt',
+    post_makefile_generation_fn=write_device_inputs,
 )
 
 if __name__ == '__main__':

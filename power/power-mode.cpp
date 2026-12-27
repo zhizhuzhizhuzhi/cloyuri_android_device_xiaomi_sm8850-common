@@ -43,6 +43,12 @@ using ::aidl::android::hardware::power::Mode;
 
 bool isDeviceSpecificModeSupported(Mode type, bool* _aidl_return) {
     switch (type) {
+#ifdef FRAMEWORK_HANDLES_LAUNCH_HINT
+        case Mode::LAUNCH:
+            // Perf2 expects a PID here. The generic HAL supplies a timeout.
+            *_aidl_return = false;
+            return true;
+#endif
         case Mode::DOUBLE_TAP_TO_WAKE:
         case Mode::DISPLAY_INACTIVE:
             *_aidl_return = true;

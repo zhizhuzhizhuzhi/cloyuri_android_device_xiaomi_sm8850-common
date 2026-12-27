@@ -10,11 +10,6 @@ ro.bluetooth.leaudio_offload.supported=true
 # DPM
 persist.vendor.dpm.feature=11
 
-# IMS
-persist.dbg.volte_avail_ovr=1
-persist.dbg.vt_avail_ovr=1
-persist.dbg.wfc_avail_ovr=1
-
 # Radio
 ril.subscription.types=NV,RUIM
 ro.telephony.sim_slots.count=2
